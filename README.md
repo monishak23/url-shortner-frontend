@@ -4,7 +4,7 @@ Angular dashboard for the Shortly URL shortener. It creates links, shows live cl
 
 ## Backend repo link
 
-[Link](https://github.com/monishak23/URL-Shortner)
+[Backend Rep](https://github.com/monishak23/URL-Shortner)
 
 ## Screenshots
 
