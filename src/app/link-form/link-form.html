@@ -1,0 +1,80 @@
+<section class="create-card" aria-labelledby="create-heading">
+  <div class="card-heading">
+    <div>
+      <p class="eyebrow">CREATE A SHORT LINK</p>
+      <h2 id="create-heading">Give your link a shorter home.</h2>
+    </div>
+    <span class="heading-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none">
+        <path d="M10 13.5a4.5 4.5 0 0 0 6.36 0l3-3A4.5 4.5 0 0 0 13 4.14l-1.72 1.72M14 10.5a4.5 4.5 0 0 0-6.36 0l-3 3A4.5 4.5 0 0 0 11 19.86l1.72-1.72" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+      </svg>
+    </span>
+  </div>
+
+  <form (submit)="submit($event)" novalidate>
+    <div class="field">
+      <label for="destination">Destination URL <span aria-hidden="true">*</span></label>
+      <input
+        id="destination"
+        name="destination"
+        type="url"
+        required
+        aria-required="true"
+        autocomplete="url"
+        placeholder="https://example.com/your-long-link"
+        [value]="destination()"
+        [attr.aria-invalid]="fieldErrors().destination ? 'true' : null"
+        [attr.aria-describedby]="fieldErrors().destination ? 'destination-error' : null"
+        (input)="onDestinationInput($event)"
+      />
+      @if (fieldErrors().destination; as destinationError) {
+        <p class="field-error" id="destination-error" aria-live="polite">{{ destinationError }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="custom-code">Custom code <span class="optional">(optional)</span></label>
+      <div class="code-input">
+        <input
+          id="custom-code"
+          name="customCode"
+          type="text"
+          autocomplete="off"
+          placeholder="your-code"
+          [value]="customCode()"
+          [attr.aria-invalid]="fieldErrors().customCode ? 'true' : null"
+          [attr.aria-describedby]="fieldErrors().customCode ? 'custom-code-hint custom-code-error' : 'custom-code-hint'"
+          (input)="onCustomCodeInput($event)"
+        />
+      </div>
+      <p class="field-hint" id="custom-code-hint">3–32 letters, numbers, hyphens, or underscores.</p>
+      @if (fieldErrors().customCode; as customCodeError) {
+        <p class="field-error" id="custom-code-error" aria-live="polite">{{ customCodeError }}</p>
+      }
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" [disabled]="isSubmitDisabled()">
+        @if (isSubmitting()) {
+          <span class="spinner" aria-hidden="true"></span>
+          Creating link…
+        } @else {
+          Create short link
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        }
+      </button>
+    </div>
+  </form>
+
+  <div class="form-feedback" aria-live="polite" aria-atomic="true">
+    @if (retryMessage()) {
+      <p class="feedback-error">{{ retryMessage() }}</p>
+    } @else if (errorMessage()) {
+      <p class="feedback-error">{{ errorMessage() }}</p>
+    } @else if (successMessage()) {
+      <p class="feedback-success">{{ successMessage() }}</p>
+    }
+  </div>
+</section>

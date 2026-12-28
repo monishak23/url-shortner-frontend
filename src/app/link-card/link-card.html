@@ -1,0 +1,149 @@
+<article class="link-card">
+  <div class="card-top">
+    <div class="link-details">
+      <a
+        class="short-url"
+        [href]="link().shortUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        [title]="link().shortUrl"
+      >
+        <span>{{ link().shortUrl }}</span>
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M11 4h5v5m-.5-4.5-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+        </svg>
+      </a>
+      <p class="destination" [title]="link().destination">
+        <span>Points to</span>
+        {{ link().destination }}
+      </p>
+      <p class="created-date">
+        Created <time [attr.datetime]="link().createdAt">{{ link().createdAt | date: 'mediumDate' }}</time>
+      </p>
+    </div>
+
+    <div class="card-actions">
+      <button
+        class="copy-button"
+        type="button"
+        [attr.aria-label]="copied() ? 'Copied short URL' : 'Copy short URL'"
+        (click)="copyShortUrl()"
+      >
+        @if (copied()) {
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="m4 10 4 4 8-8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Copied!
+        } @else {
+          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <rect x="7" y="7" width="9" height="10" rx="1.5" stroke="currentColor" stroke-width="1.5" />
+            <path d="M12.5 4H5a1 1 0 0 0-1 1v9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          Copy
+        }
+      </button>
+    </div>
+  </div>
+
+  <div class="live-status" aria-label="Statistics update status">
+    @if (noLongerExists()) {
+      <span class="status-text status-missing">No longer exists</span>
+    } @else {
+      <span class="live-dot" aria-hidden="true"></span>
+      <span class="status-text">Live</span>
+      @if (isOffline()) {
+        <span class="offline-note">Offline, retrying</span>
+      }
+    }
+  </div>
+
+  @if (noLongerExists()) {
+    <div class="missing-note">
+      <p>This link no longer exists on the server.</p>
+      <button class="remove-missing-button" type="button" (click)="removeMissingLink()">
+        Remove from list
+      </button>
+    </div>
+  } @else if (isLoading()) {
+    <div class="stats-skeleton" aria-label="Loading link statistics" aria-busy="true">
+      <span></span>
+      <div><span></span><span></span></div>
+    </div>
+  } @else if (stats(); as currentStats) {
+    <div class="stats-content">
+      <div class="click-total">
+        <span class="stats-label">Total clicks</span>
+        <strong>{{ currentStats.totalClicks }}</strong>
+      </div>
+
+      <div class="referrers">
+        <h3>Top referrers</h3>
+        @if (currentStats.topReferrers.length > 0) {
+          <ul class="referrer-list">
+            @for (referrer of currentStats.topReferrers; track referrer.referrer) {
+              <li>
+                <div class="referrer-label">
+                  <span [title]="referrer.referrer === 'direct' ? 'No referrer' : referrer.referrer">
+                    {{ referrer.referrer === 'direct' ? 'direct (no referrer)' : referrer.referrer }}
+                  </span>
+                  <span>{{ referrer.clicks }}</span>
+                </div>
+                <div class="bar-track" aria-hidden="true">
+                  <span [style.width.%]="referrerWidth(referrer.clicks)"></span>
+                </div>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="no-clicks">No clicks yet</p>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="stats-unavailable">
+      <span class="stats-label">Statistics will appear when the server is reachable.</span>
+    </div>
+  }
+
+  <div class="card-bottom">
+    <div class="feedback-messages" aria-live="polite" aria-atomic="true">
+      @if (copyError()) {
+        <span class="action-error">{{ copyError() }}</span>
+      } @else if (copied()) {
+        <span class="copy-success">Copied!</span>
+      }
+      @if (deleteError()) {
+        <span class="action-error">{{ deleteError() }}</span>
+      }
+    </div>
+
+    @if (!noLongerExists()) {
+      <div class="delete-actions">
+        @if (confirmingDelete() && !isDeleting()) {
+          <button class="cancel-button" type="button" (click)="cancelDelete()">Cancel</button>
+          <button class="delete-button is-confirming" type="button" (click)="deleteLink()">
+            Confirm delete?
+          </button>
+        } @else {
+          <button
+            class="delete-button"
+            type="button"
+            [disabled]="isDeleting()"
+            [attr.aria-label]="'Delete link ' + link().shortCode"
+            (click)="toggleDeleteConfirmation()"
+          >
+            @if (isDeleting()) {
+              Deleting…
+            } @else {
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M4.5 6h11m-9.5 0 .6 10h6.8l.6-10M8 6V4h4v2m-3 3v4m2-4v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Delete
+            }
+          </button>
+        }
+      </div>
+    }
+  </div>
+</article>

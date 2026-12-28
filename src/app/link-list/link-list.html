@@ -1,0 +1,34 @@
+<section class="links-section" aria-labelledby="links-heading">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">YOUR SAVED LINKS</p>
+      <h2 id="links-heading">Link activity</h2>
+    </div>
+    <span class="link-count">
+      {{ links().length }} {{ links().length === 1 ? 'link' : 'links' }}
+    </span>
+  </div>
+
+  <ul class="link-list">
+    @for (link of links(); track link.shortCode) {
+      <li>
+        <app-link-card [link]="link" (deleted)="remove.emit($event)" />
+      </li>
+    } @empty {
+      <li class="empty-state">
+        <span class="empty-illustration" aria-hidden="true">
+          <svg viewBox="0 0 96 76" fill="none">
+            <path d="M17 56.5h62" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <path d="M26 56.5V27a5 5 0 0 1 5-5h34a5 5 0 0 1 5 5v29.5" stroke="currentColor" stroke-width="2" />
+            <path d="M35 32h26M35 40h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <circle cx="70" cy="51" r="13" fill="var(--surface)" stroke="currentColor" stroke-width="2" />
+            <path d="M70 45v12m-6-6h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <path d="m18 19 2-4m-7 9-4-1m59-11 2-4m4 8 4 1" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </span>
+        <h3>Your link collection starts here.</h3>
+        <p>Short links you create will appear here, ready to copy and track.</p>
+      </li>
+    }
+  </ul>
+</section>
