@@ -2,6 +2,10 @@
 
 Angular dashboard for the Shortly URL shortener. It creates links, shows live click stats and handles rate limiting.
 
+## Backend repo link
+
+[Link](https://github.com/monishak23/URL-Shortner)
+
 ## Screenshots
 
 <img width="1901" height="910" alt="{67D6F1C0-A207-4795-84F3-A0B02746B288}" src="https://github.com/user-attachments/assets/1cfe84b9-7023-4884-b0f8-c19925eb17cc" />
