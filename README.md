@@ -1,59 +1,52 @@
-# UrlShortnerFrontend
+# Shortly Dashboard (Angular frontend)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.2.
+Angular dashboard for the Shortly URL shortener. It creates links, shows live click stats and handles rate limiting.
 
-## Development server
+## Features
 
-To start a local development server, run:
+- Create short links with an optional custom code, with client-side validation
+- Live stats per link (total clicks, top referrers) polled every 5 seconds
+- Copy short URL, delete with in-UI confirmation
+- Rate-limit handling: on `429` it shows a countdown from the `Retry-After` header
+- Offline and "no longer exists" states, loading skeletons, dark mode, responsive layout
 
-```bash
-ng serve
-```
+## Tech stack
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Angular 22 (standalone components, signals, OnPush), RxJS, plain CSS.
 
-## Code scaffolding
+## Run
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Requires Node (LTS) and the backend running on `http://localhost:8080`.
 
 ```bash
-ng generate --help
+npm install
+npm start        # http://localhost:4200
 ```
 
-## Building
+The backend must allow `http://localhost:4200` through CORS.
+## Configuration
 
-To build the project run:
+The API address is one constant in `src/app/api.config.ts`:
 
-```bash
-ng build
+```ts
+export const API_BASE = 'http://localhost:8080';
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Change it when the backend is deployed elsewhere.
 
-## Running unit tests
+## Structure
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
+```
+src/app
+├── api.config.ts      API base URL
+├── api.service.ts     all HTTP calls
+├── models.ts          API types
+├── link-store.ts      links signal, persisted to localStorage
+├── link-form/         create form
+├── link-list/         list and empty state
+└── link-card/         one link: stats, polling, copy, delete
 ```
 
-## Running end-to-end tests
 
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Polling uses `timer` + `switchMap` with `takeUntilDestroyed`, so requests stop when a card is removed.
+- No time-series chart, because that endpoint was not built.
